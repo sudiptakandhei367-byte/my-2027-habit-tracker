@@ -1,1 +1,167 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My 2027 Habit Tracker</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:22px 15px;
+background:#f5efe6;color:#49382e;
+font-family:Arial,sans-serif;
+}
+.container{max-width:520px;margin:auto}
+header{text-align:center;padding:22px 8px}
+.small{letter-spacing:3px;font-size:11px;color:#987e69}
+h1{font-family:Georgia,serif;font-size:32px;margin:12px 0}
+.subtitle{color:#8d7969;font-size:13px}
+.card{
+background:#fffaf3;border:1px solid #e7d9c9;
+border-radius:18px;padding:18px;margin:14px 0;
+}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-family:Georgia,serif;font-size:19px;margin:0 0 15px}
+input[type=date]{
+background:#f5efe6;border:1px solid #ddcdbb;
+border-radius:9px;padding:9px;color:#49382e;
+}
+.habit{
+display:flex;align-items:center;gap:12px;
+padding:13px 0;border-bottom:1px solid #eee4d8;
+}
+.habit:last-child{border:0}
+input[type=checkbox]{
+width:20px;height:20px;accent-color:#8b725c;
+}
+.habit span{font-size:14px}
+.done{text-decoration:line-through;color:#a99b8e}
+.progress-bg{height:9px;background:#e9dfd3;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:#92775e;transition:.2s}
+#percent{font-family:Georgia,serif;font-size:27px}
+button{
+border:0;border-radius:10px;padding:11px 15px;
+background:#80674f;color:white;font-size:13px;
+}
+.footer{text-align:center;color:#998777;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="small">A NEW YEAR • A NEW CHAPTER</div>
+<h1>My 2027 Habits</h1>
+<div class="subtitle">Small steps. Every day. 🌿</div>
+</header>
+
+<div class="card">
+<div class="row">
+<h2>Today's Date</h2>
+<input type="date" id="date">
+</div>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Daily Progress</h2>
+<strong id="percent">0%</strong>
+</div>
+<div class="progress-bg"><div id="bar"></div></div>
+<p id="count" class="subtitle">0 of 7 completed</p>
+</div>
+
+<div class="card">
+<h2>My Daily Habits</h2>
+<div id="habits"></div>
+</div>
+
+<div class="card">
+<h2>My Reminder 🤍</h2>
+<p class="subtitle">
+Progress over perfection. If I miss a day,
+I begin again tomorrow.
+</p>
+</div>
+
+<div class="footer">
+Made with care for my 2027 journey 🌷
+</div>
+</div>
+
+<script>
+const names=[
+"📚 Academic Study",
+"🎯 Skill Learning",
+"🗣️ English Practice",
+"🏃 Physical Activity",
+"📖 Reading",
+"💧 Drink Enough Water",
+"🌙 Night Review & Planning"
+];
+
+const dateInput=document.getElementById("date");
+const list=document.getElementById("habits");
+let selectedDate=new Date().toLocaleDateString("en-CA");
+
+dateInput.value=selectedDate;
+
+function storageKey(){
+return "habits-2027-"+selectedDate;
+}
+
+function load(){
+list.innerHTML="";
+let saved={};
+try{
+saved=JSON.parse(localStorage.getItem(storageKey()))||{};
+}catch(e){saved={};}
+
+names.forEach((name,i)=>{
+const label=document.createElement("label");
+label.className="habit";
+
+const check=document.createElement("input");
+check.type="checkbox";
+check.checked=!!saved[i];
+
+const span=document.createElement("span");
+span.textContent=name;
+if(check.checked)span.classList.add("done");
+
+check.addEventListener("change",()=>{
+span.classList.toggle("done",check.checked);
+saved[i]=check.checked;
+localStorage.setItem(storageKey(),JSON.stringify(saved));
+update();
+});
+
+label.append(check,span);
+list.append(label);
+});
+update();
+}
+
+function update(){
+const checks=list.querySelectorAll("input");
+const total=checks.length;
+const done=[...checks].filter(c=>c.checked).length;
+const percent=Math.round(done/total*100);
+
+document.getElementById("percent").textContent=percent+"%";
+document.getElementById("bar").style.width=percent+"%";
+document.getElementById("count").textContent=
+done+" of "+total+" completed";
+}
+
+dateInput.addEventListener("change",()=>{
+selectedDate=dateInput.value;
+if(!selectedDate)return;
+load();
+});
+
+load();
+</script>
+</body>
+</html>
+
